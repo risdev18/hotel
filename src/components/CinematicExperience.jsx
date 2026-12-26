@@ -281,8 +281,8 @@ export default function CinematicExperience({
       if (!ctx) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = window.innerWidth;
-      const ch = window.innerHeight;
+      const cw = canvas.clientWidth || window.innerWidth;
+      const ch = canvas.clientHeight || window.innerHeight;
       if (canvas.width !== Math.floor(cw * dpr) || canvas.height !== Math.floor(ch * dpr)) {
         canvas.width = Math.floor(cw * dpr);
         canvas.height = Math.floor(ch * dpr);
@@ -301,7 +301,7 @@ export default function CinematicExperience({
         const eProgress = clamp01(p / 0.28);
         const eIdx = eProgress * (entrance.length - 1);
         const img = getNearestLoaded(entrance, eIdx);
-        drawCover(ctx, img, cw, ch, 1, 0.5, 0.5);
+        drawCover(ctx, img, cw, ch, 1, 0.5, mob ? 0.52 : 0.5);
       }
 
       // Scene 3, 4, 5: Reception frames (0.26 -> 0.66)
@@ -310,9 +310,10 @@ export default function CinematicExperience({
         const rProgress = clamp01((p - 0.28) / 0.31);
         const rIdx = rProgress * (reception.length - 1);
         const img = getNearestLoaded(reception, rIdx);
-        // On mobile keep receptionist (left-center) visible
-        const focusX = mob ? 0.32 : 0.5;
-        drawCover(ctx, img, cw, ch, blendIn, focusX, 0.5);
+        // On portrait mobile, frame receptionist clearly in upper-left above bottom cards
+        const focusX = mob ? 0.24 : 0.5;
+        const focusY = mob ? 0.28 : 0.5;
+        drawCover(ctx, img, cw, ch, blendIn, focusX, focusY);
       }
 
       // Scene 6: Room frames (0.655 -> 1.00)
@@ -320,7 +321,7 @@ export default function CinematicExperience({
         const rmProgress = clamp01((p - 0.66) / 0.34);
         const rmIdx = rmProgress * (room.length - 1);
         const img = getNearestLoaded(room, rmIdx);
-        drawCover(ctx, img, cw, ch, 1, 0.5, 0.5);
+        drawCover(ctx, img, cw, ch, 1, 0.5, mob ? 0.45 : 0.5);
       }
 
       ctx.restore();
@@ -374,7 +375,7 @@ export default function CinematicExperience({
   }, []);
 
   return (
-    <div ref={outerRef} className="relative h-screen w-full overflow-hidden bg-[#141513]">
+    <div ref={outerRef} className="relative h-screen h-[100dvh] w-full overflow-hidden bg-[#141513]">
       {/* Elegant Minimal Preloader */}
       {!ready && (
         <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[#141513] text-[#F4F0E6]">
@@ -406,22 +407,22 @@ export default function CinematicExperience({
       {/* SCENE 1 — Bottom Left Exterior Copy (0–10%) */}
       <div
         ref={scene1Ref}
-        className="absolute bottom-10 left-6 z-20 max-w-md md:bottom-14 md:left-14"
+        className="absolute right-5 bottom-[max(2rem,env(safe-area-inset-bottom))] left-5 z-20 max-w-md md:right-auto md:bottom-14 md:left-14"
         style={{ willChange: 'opacity, transform' }}
       >
-        <div className="pointer-events-none absolute -inset-8 -z-10 bg-gradient-to-tr from-[#141513]/75 via-[#141513]/35 to-transparent blur-xl" />
-        <h1 className="font-serif text-4xl leading-[1.03] font-light tracking-tight text-[#F4F0E6] sm:text-5xl md:text-6xl">
+        <div className="pointer-events-none absolute -inset-6 -z-10 bg-gradient-to-tr from-[#141513]/80 via-[#141513]/40 to-transparent blur-xl md:-inset-8" />
+        <h1 className="font-serif text-[38px] leading-[1.03] font-light tracking-tight text-[#F4F0E6] sm:text-5xl md:text-6xl">
           Your arrival
           <br />
           begins here.
         </h1>
-        <p className="mt-3 font-sans text-xs font-light tracking-wider text-[#F4F0E6]/85 sm:text-sm">
+        <p className="mt-2.5 font-sans text-xs font-light tracking-wider text-[#F4F0E6]/85 sm:text-sm md:mt-3">
           A timeless address. A personal welcome.
         </p>
         <button
           type="button"
           onClick={() => jumpToProgress(0.30)}
-          className="mt-6 cursor-pointer border border-[#F4F0E6]/75 bg-transparent px-6 py-2.5 text-[10px] font-medium tracking-[0.24em] text-[#F4F0E6] uppercase transition-colors duration-300 hover:border-[#B89B70] hover:bg-[#F4F0E6] hover:text-[#141513]"
+          className="mt-5 cursor-pointer border border-[#F4F0E6]/75 bg-[#141513]/25 px-6 py-2.5 text-[10px] font-medium tracking-[0.24em] text-[#F4F0E6] uppercase backdrop-blur-[2px] transition-colors duration-300 hover:border-[#B89B70] hover:bg-[#F4F0E6] hover:text-[#141513] md:mt-6"
         >
           Step Inside
         </button>
@@ -430,16 +431,16 @@ export default function CinematicExperience({
       {/* SCENE 3 — Top Right Reception Welcome (28–40%) */}
       <div
         ref={scene3Ref}
-        className="pointer-events-none absolute top-20 right-6 z-20 max-w-sm text-right opacity-0 md:top-24 md:right-14"
+        className="pointer-events-none absolute top-[max(4.75rem,calc(env(safe-area-inset-top)+3.5rem))] right-5 z-20 max-w-[230px] text-right opacity-0 sm:max-w-sm md:top-24 md:right-14"
         style={{ willChange: 'opacity, transform' }}
       >
-        <div className="absolute -inset-8 -z-10 bg-gradient-to-bl from-[#141513]/65 via-[#141513]/30 to-transparent blur-xl" />
-        <h2 className="font-serif text-4xl leading-[1.04] font-light text-[#F4F0E6] sm:text-5xl">
+        <div className="absolute -inset-6 -z-10 bg-gradient-to-bl from-[#141513]/72 via-[#141513]/35 to-transparent blur-xl md:-inset-8" />
+        <h2 className="font-serif text-[34px] leading-[1.04] font-light text-[#F4F0E6] sm:text-5xl">
           Come in,
           <br />
           you&apos;re home.
         </h2>
-        <p className="mt-3 font-sans text-xs font-light tracking-wide text-[#F4F0E6]/85 sm:text-sm">
+        <p className="mt-2 font-sans text-[11px] font-light leading-relaxed tracking-wide text-[#F4F0E6]/85 sm:text-sm md:mt-3">
           A personal welcome, from the moment you arrive.
         </p>
       </div>
@@ -447,22 +448,22 @@ export default function CinematicExperience({
       {/* SCENE 4 — Right Half 2x2 Room Cards (40–58%) */}
       <div
         ref={scene4Ref}
-        className="absolute inset-x-4 bottom-6 z-20 opacity-0 md:inset-x-auto md:top-1/2 md:right-12 md:bottom-auto md:w-[44%] md:max-w-[520px] md:-translate-y-1/2"
+        className="absolute inset-x-3.5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 opacity-0 md:inset-x-auto md:top-1/2 md:right-12 md:bottom-auto md:w-[44%] md:max-w-[520px] md:-translate-y-1/2"
         style={{ willChange: 'opacity, transform' }}
       >
-        <div className="pointer-events-none absolute -inset-8 -z-10 bg-gradient-to-l from-[#141513]/75 via-[#141513]/45 to-transparent blur-2xl" />
-        <h2 className="mb-3 font-serif text-3xl font-light text-[#F4F0E6] sm:text-4xl md:mb-5 md:text-5xl">
+        <div className="pointer-events-none absolute -inset-6 -z-10 bg-gradient-to-t from-[#141513]/85 via-[#141513]/45 to-transparent blur-xl md:-inset-8 md:bg-gradient-to-l md:blur-2xl" />
+        <h2 className="mb-2.5 font-serif text-2xl font-light text-[#F4F0E6] sm:text-4xl md:mb-5 md:text-5xl">
           Choose your stay.
         </h2>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3.5">
           {ROOM_CARDS.map((card) => (
             <button
               key={card.id}
               ref={card.featured ? signatureCardRef : undefined}
               type="button"
               onClick={() => jumpToProgress(card.featured ? 0.62 : 0.66)}
-              className="group cursor-pointer overflow-hidden rounded-sm border border-[#F4F0E6]/28 bg-[#181A17]/65 p-1.5 text-center backdrop-blur-md transition-colors duration-300 hover:border-[#B89B70]"
+              className="group cursor-pointer overflow-hidden rounded-sm border border-[#F4F0E6]/30 bg-[#181A17]/72 p-1.5 text-center backdrop-blur-md transition-colors duration-300 hover:border-[#B89B70]"
             >
               <div className="aspect-[16/10] w-full overflow-hidden rounded-[2px]">
                 <img
@@ -471,11 +472,11 @@ export default function CinematicExperience({
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
-              <div className="pt-2 pb-1">
-                <p className="font-serif text-sm font-normal tracking-wide text-[#F4F0E6] sm:text-lg">
+              <div className="pt-1.5 pb-0.5 md:pt-2 md:pb-1">
+                <p className="truncate font-serif text-[14px] font-normal tracking-wide text-[#F4F0E6] sm:text-lg">
                   {card.name}
                 </p>
-                <p className="text-[10px] tracking-[0.14em] text-[#F4F0E6]/70">
+                <p className="text-[10px] tracking-[0.14em] text-[#F4F0E6]/75">
                   {card.size}
                 </p>
               </div>
@@ -500,33 +501,33 @@ export default function CinematicExperience({
       {/* SCENE 6 — Cream Booking Bar slides up at 85% */}
       <div
         ref={bookingBarRef}
-        className="absolute inset-x-4 bottom-6 z-30 mx-auto max-w-4xl opacity-0 md:inset-x-8 md:bottom-10"
+        className="absolute inset-x-3.5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-4xl opacity-0 md:inset-x-8 md:bottom-10"
         style={{ willChange: 'opacity, transform' }}
       >
-        <div className="grid grid-cols-1 items-center gap-4 rounded-sm bg-[#F4F0E6]/95 px-6 py-4 text-[#252A25] shadow-2xl backdrop-blur-md md:grid-cols-12 md:gap-5 md:px-8 md:py-5">
-          <div className="md:col-span-5">
-            <h3 className="font-serif text-2xl font-normal text-[#183D32] sm:text-[28px]">
+        <div className="grid grid-cols-2 items-center gap-3 rounded-sm bg-[#F4F0E6]/95 px-4 py-3.5 text-[#252A25] shadow-2xl backdrop-blur-md md:grid-cols-12 md:gap-5 md:px-8 md:py-5">
+          <div className="col-span-1 md:col-span-5">
+            <h3 className="font-serif text-xl leading-tight font-normal text-[#183D32] sm:text-2xl md:text-[28px]">
               Signature Suite
             </h3>
-            <p className="mt-0.5 text-[10px] font-medium tracking-[0.22em] text-[#252A25]/60 uppercase">
+            <p className="mt-0.5 text-[9px] font-medium tracking-[0.2em] text-[#252A25]/60 uppercase md:text-[10px] md:tracking-[0.22em]">
               Your private retreat
             </p>
           </div>
 
-          <div className="relative border-t border-[#252A25]/12 pt-3 md:col-span-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-            <span className="block text-[9px] font-medium tracking-[0.22em] text-[#252A25]/55 uppercase">
+          <div className="relative col-span-1 border-l border-[#252A25]/12 pl-3 md:col-span-4 md:pl-6">
+            <span className="block text-[8px] font-medium tracking-[0.2em] text-[#252A25]/55 uppercase md:text-[9px] md:tracking-[0.22em]">
               Your Dates
             </span>
             <button
               type="button"
               onClick={() => setDateMenuOpen((prev) => !prev)}
-              className="mt-1 flex w-full cursor-pointer items-center justify-between text-sm font-medium text-[#183D32]"
+              className="mt-0.5 flex w-full cursor-pointer items-center justify-between text-xs font-medium text-[#183D32] md:mt-1 md:text-sm"
             >
-              <span className="inline-flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#B89B70]" strokeWidth={1.5} />
-                {dateRange}
+              <span className="inline-flex items-center gap-1.5 md:gap-2">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#B89B70] md:h-4 md:w-4" strokeWidth={1.5} />
+                <span className="truncate">{dateRange}</span>
               </span>
-              <span className="text-xs text-[#252A25]/50">▾</span>
+              <span className="text-[10px] text-[#252A25]/50 md:text-xs">▾</span>
             </button>
 
             {dateMenuOpen && (
@@ -548,11 +549,11 @@ export default function CinematicExperience({
             )}
           </div>
 
-          <div className="md:col-span-3 md:text-right">
+          <div className="col-span-2 md:col-span-3 md:text-right">
             <button
               type="button"
               onClick={() => onReserveClick('Signature Suite')}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#252A25] px-5 py-3 text-xs font-medium tracking-[0.14em] text-[#F4F0E6] transition-colors hover:bg-[#183D32] md:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-sm bg-[#252A25] px-5 py-2.5 text-xs font-medium tracking-[0.14em] text-[#F4F0E6] transition-colors hover:bg-[#183D32] md:w-auto md:py-3"
             >
               Book your stay
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />

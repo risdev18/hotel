@@ -44,7 +44,7 @@ export default function Navbar({ onJumpToProgress, onReserveClick }) {
           : 'pointer-events-none bg-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-[1600px] items-center justify-between px-6 py-4 md:px-12 md:py-5">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 md:px-12 md:py-5">
         <button
           type="button"
           onClick={() => onJumpToProgress(0)}

@@ -55,28 +55,28 @@ export default function About() {
             </EditorialReveal>
 
             <EditorialReveal delay={0.22}>
-              <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#252A25]/15 pt-7">
+              <div className="mt-10 grid grid-cols-3 gap-3 border-t border-[#252A25]/15 pt-7 sm:gap-4">
                 <div>
-                  <p className="font-serif text-3xl font-light text-[#183D32]">
+                  <p className="font-serif text-2xl font-light text-[#183D32] sm:text-3xl">
                     42
                   </p>
-                  <p className="mt-1 text-[11px] tracking-[0.16em] text-[#252A25]/70 uppercase">
+                  <p className="mt-1 text-[10px] tracking-[0.14em] text-[#252A25]/70 uppercase sm:text-[11px] sm:tracking-[0.16em]">
                     Hectares Reserve
                   </p>
                 </div>
                 <div>
-                  <p className="font-serif text-3xl font-light text-[#183D32]">
+                  <p className="font-serif text-2xl font-light text-[#183D32] sm:text-3xl">
                     18
                   </p>
-                  <p className="mt-1 text-[11px] tracking-[0.16em] text-[#252A25]/70 uppercase">
+                  <p className="mt-1 text-[10px] tracking-[0.14em] text-[#252A25]/70 uppercase sm:text-[11px] sm:tracking-[0.16em]">
                     Private Villas
                   </p>
                 </div>
                 <div>
-                  <p className="font-serif text-3xl font-light text-[#183D32]">
+                  <p className="font-serif text-2xl font-light text-[#183D32] sm:text-3xl">
                     360°
                   </p>
-                  <p className="mt-1 text-[11px] tracking-[0.16em] text-[#252A25]/70 uppercase">
+                  <p className="mt-1 text-[10px] tracking-[0.14em] text-[#252A25]/70 uppercase sm:text-[11px] sm:tracking-[0.16em]">
                     Ocean Horizon
                   </p>
                 </div>
