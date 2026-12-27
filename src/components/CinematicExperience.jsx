@@ -107,6 +107,9 @@ export default function CinematicExperience({
 
   const [loadPercent, setLoadPercent] = useState(0);
   const [ready, setReady] = useState(false);
+  const [isPortraitUi, setIsPortraitUi] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.05
+  );
   const [dateRange, setDateRange] = useState(DATE_OPTIONS[0]);
   const [dateMenuOpen, setDateMenuOpen] = useState(false);
 
@@ -298,8 +301,8 @@ export default function CinematicExperience({
       // Check actual aspect ratio so portrait phones stay properly framed even in wide/desktop-mode viewports
       const isPortrait = ch > cw * 1.05;
 
-      // Scene 1 & 2: Entrance frames (0.00 -> 0.28, soft cross-blend 0.26 -> 0.29)
-      if (p < 0.295 && entrance.length > 0) {
+      // Scene 1 & 2: Entrance frames (0.00 -> 0.28, crisp cross-blend 0.27 -> 0.292)
+      if (p < 0.294 && entrance.length > 0) {
         const eProgress = clamp01(p / 0.28);
         const eIdx = eProgress * (entrance.length - 1);
         const img = getNearestLoaded(entrance, eIdx);
@@ -307,16 +310,16 @@ export default function CinematicExperience({
         drawCover(ctx, img, cw, ch, 1, 0.5, isPortrait ? 0.54 : 0.5);
       }
 
-      // Scene 3, 4, 5: Reception frames (0.26 -> 0.66)
-      if (p >= 0.26 && p < 0.665 && reception.length > 0) {
-        const blendIn = clamp01((p - 0.26) / 0.032);
+      // Scene 3, 4, 5: Reception frames (0.27 -> 0.66)
+      if (p >= 0.27 && p < 0.665 && reception.length > 0) {
+        const blendIn = clamp01((p - 0.27) / 0.022);
         const rProgress = clamp01((p - 0.28) / 0.31);
         const rIdx = rProgress * (reception.length - 1);
         const img = getNearestLoaded(reception, rIdx);
         // Receptionist stands at ~x=0.255 behind the curved desk on the left.
-        // Center her on portrait screens so she is NEVER cropped off!
+        // Center her on portrait screens (and slightly higher so bottom cards never cover her!)
         const targetX = isPortrait ? 0.255 : 0.5;
-        const targetY = isPortrait ? 0.44 : 0.5;
+        const targetY = isPortrait ? 0.38 : 0.5;
         drawCover(ctx, img, cw, ch, blendIn, targetX, targetY);
       }
 
@@ -363,6 +366,7 @@ export default function CinematicExperience({
     }, outerRef);
 
     const onResize = () => {
+      setIsPortraitUi(window.innerHeight > window.innerWidth * 1.05);
       renderFrame(progressRef.current);
       ScrollTrigger.refresh();
     };
@@ -451,14 +455,30 @@ export default function CinematicExperience({
         </p>
       </div>
 
-      {/* SCENE 4 — Right Half 2x2 Room Cards (40–58%) */}
+      {/* SCENE 4 — Right Half 2x2 Room Cards on landscape, Bottom Grid on portrait (40–58%) */}
       <div
         ref={scene4Ref}
-        className="absolute inset-x-3.5 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 opacity-0 md:inset-x-auto md:top-1/2 md:right-12 md:bottom-auto md:w-[44%] md:max-w-[520px] md:-translate-y-1/2"
+        className={`absolute z-20 opacity-0 ${
+          isPortraitUi
+            ? 'inset-x-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] mx-auto max-w-[560px]'
+            : 'inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] md:inset-x-auto md:top-1/2 md:right-12 md:bottom-auto md:w-[44%] md:max-w-[520px] md:-translate-y-1/2'
+        }`}
         style={{ willChange: 'opacity, transform' }}
       >
-        <div className="pointer-events-none absolute -inset-6 -z-10 bg-gradient-to-t from-[#141513]/85 via-[#141513]/45 to-transparent blur-xl md:-inset-8 md:bg-gradient-to-l md:blur-2xl" />
-        <h2 className="mb-2.5 font-serif text-2xl font-light text-[#F4F0E6] sm:text-4xl md:mb-5 md:text-5xl">
+        <div
+          className={`pointer-events-none absolute -inset-6 -z-10 blur-xl ${
+            isPortraitUi
+              ? 'bg-gradient-to-t from-[#141513]/88 via-[#141513]/55 to-transparent'
+              : 'bg-gradient-to-t from-[#141513]/85 via-[#141513]/45 to-transparent md:-inset-8 md:bg-gradient-to-l md:blur-2xl'
+          }`}
+        />
+        <h2
+          className={`mb-2.5 font-serif font-light text-[#F4F0E6] ${
+            isPortraitUi
+              ? 'text-3xl sm:text-4xl'
+              : 'text-2xl sm:text-4xl md:mb-5 md:text-5xl'
+          }`}
+        >
           Choose your stay.
         </h2>
 

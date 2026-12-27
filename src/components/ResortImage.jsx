@@ -5,11 +5,10 @@ export default function ResortImage({
   src,
   alt,
   className = '',
-  loading = 'lazy',
+  loading = 'eager',
   fetchPriority,
 }) {
   const [imgSrc, setImgSrc] = useState(src);
-  const [loaded, setLoaded] = useState(false);
 
   return (
     <img
@@ -18,15 +17,12 @@ export default function ResortImage({
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"
-      onLoad={() => setLoaded(true)}
       onError={() => {
         if (imgSrc !== RESORT_IMAGES.fallback) {
           setImgSrc(RESORT_IMAGES.fallback);
         }
       }}
-      className={`${className} transition-opacity duration-700 ${
-        loaded ? 'opacity-100' : 'opacity-0'
-      }`}
+      className={className}
     />
   );
 }

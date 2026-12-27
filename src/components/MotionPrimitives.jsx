@@ -4,15 +4,15 @@ import { EDITORIAL_EASE } from '../data/resortData';
 export function EditorialReveal({
   children,
   delay = 0,
-  duration = 0.85,
-  y = 24,
+  duration = 0.55,
+  y = 18,
   className = '',
 }) {
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: 0.05 }}
       transition={{ duration, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
@@ -24,14 +24,14 @@ export function EditorialReveal({
 export function ImageReveal({
   children,
   delay = 0,
-  duration = 0.95,
+  duration = 0.6,
   className = '',
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.04 }}
       transition={{ duration, delay, ease: EDITORIAL_EASE }}
       className={className}
     >

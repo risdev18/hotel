@@ -41,7 +41,7 @@ export default function Navbar({ onJumpToProgress, onReserveClick }) {
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         pastHero
           ? 'border-b border-[#252A25]/10 bg-[#F4F0E6]/95 backdrop-blur-md'
-          : 'pointer-events-none bg-gradient-to-b from-[#141513]/55 via-[#141513]/20 to-transparent'
+          : 'pointer-events-none bg-gradient-to-b from-[#141513]/72 via-[#141513]/30 to-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 md:px-12 md:py-5">
