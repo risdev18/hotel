@@ -44,7 +44,7 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function drawCover(ctx, img, cw, ch, alpha = 1, focusX = 0.5, focusY = 0.5) {
+function drawCover(ctx, img, cw, ch, alpha = 1, targetX = 0.5, targetY = 0.5) {
   if (!img || !img.complete || img.naturalWidth === 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -58,8 +58,9 @@ function drawCover(ctx, img, cw, ch, alpha = 1, focusX = 0.5, focusY = 0.5) {
     dh = ch;
     dw = ch * ir;
   }
-  const dx = (cw - dw) * focusX;
-  const dy = (ch - dh) * focusY;
+  // Center the exact focal fraction (targetX, targetY) of the image in the viewport, clamped to cover bounds
+  const dx = Math.max(cw - dw, Math.min(0, cw * 0.5 - dw * targetX));
+  const dy = Math.max(ch - dh, Math.min(0, ch * 0.5 - dh * targetY));
   ctx.drawImage(img, dx, dy, dw, dh);
   ctx.restore();
 }
@@ -294,14 +295,16 @@ export default function CinematicExperience({
       ctx.fillRect(0, 0, cw, ch);
 
       const { entrance, reception, room } = framesRef.current;
-      const mob = cw < 768;
+      // Check actual aspect ratio so portrait phones stay properly framed even in wide/desktop-mode viewports
+      const isPortrait = ch > cw * 1.05;
 
       // Scene 1 & 2: Entrance frames (0.00 -> 0.28, soft cross-blend 0.26 -> 0.29)
       if (p < 0.295 && entrance.length > 0) {
         const eProgress = clamp01(p / 0.28);
         const eIdx = eProgress * (entrance.length - 1);
         const img = getNearestLoaded(entrance, eIdx);
-        drawCover(ctx, img, cw, ch, 1, 0.5, mob ? 0.52 : 0.5);
+        // Arched wooden double doors are dead center (x=0.5, y=0.58)
+        drawCover(ctx, img, cw, ch, 1, 0.5, isPortrait ? 0.54 : 0.5);
       }
 
       // Scene 3, 4, 5: Reception frames (0.26 -> 0.66)
@@ -310,10 +313,11 @@ export default function CinematicExperience({
         const rProgress = clamp01((p - 0.28) / 0.31);
         const rIdx = rProgress * (reception.length - 1);
         const img = getNearestLoaded(reception, rIdx);
-        // On portrait mobile, frame receptionist clearly in upper-left above bottom cards
-        const focusX = mob ? 0.24 : 0.5;
-        const focusY = mob ? 0.28 : 0.5;
-        drawCover(ctx, img, cw, ch, blendIn, focusX, focusY);
+        // Receptionist stands at ~x=0.255 behind the curved desk on the left.
+        // Center her on portrait screens so she is NEVER cropped off!
+        const targetX = isPortrait ? 0.255 : 0.5;
+        const targetY = isPortrait ? 0.44 : 0.5;
+        drawCover(ctx, img, cw, ch, blendIn, targetX, targetY);
       }
 
       // Scene 6: Room frames (0.655 -> 1.00)
@@ -321,7 +325,9 @@ export default function CinematicExperience({
         const rmProgress = clamp01((p - 0.66) / 0.34);
         const rmIdx = rmProgress * (room.length - 1);
         const img = getNearestLoaded(room, rmIdx);
-        drawCover(ctx, img, cw, ch, 1, 0.5, mob ? 0.45 : 0.5);
+        // On portrait, subtly track focal point across armchairs -> bed -> marble bathroom
+        const targetX = isPortrait ? 0.48 + rmProgress * 0.14 : 0.5;
+        drawCover(ctx, img, cw, ch, 1, targetX, isPortrait ? 0.48 : 0.5);
       }
 
       ctx.restore();
