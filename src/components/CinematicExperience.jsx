@@ -58,10 +58,52 @@ function drawCover(ctx, img, cw, ch, alpha = 1, targetX = 0.5, targetY = 0.5) {
     dh = ch;
     dw = ch * ir;
   }
-  // Center the exact focal fraction (targetX, targetY) of the image in the viewport, clamped to cover bounds
   const dx = Math.max(cw - dw, Math.min(0, cw * 0.5 - dw * targetX));
   const dy = Math.max(ch - dh, Math.min(0, ch * 0.5 - dh * targetY));
   ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function drawFullFrameWithBackdrop(ctx, img, cw, ch, alpha = 1, yCenterFrac = 0.44) {
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Soft blurred full-bleed ambient backdrop (no black letterbox bars)
+  ctx.save();
+  ctx.filter = 'blur(28px) brightness(0.42)';
+  const ir = img.naturalWidth / img.naturalHeight;
+  const cr = cw / ch;
+  let bw, bh;
+  if (cr > ir) {
+    bw = cw * 1.1;
+    bh = (cw * 1.1) / ir;
+  } else {
+    bh = ch * 1.1;
+    bw = ch * 1.1 * ir;
+  }
+  ctx.drawImage(img, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+  ctx.restore();
+
+  // Sharp, FULL 100% uncropped 16:9 frame (same view as laptop!)
+  const dw = cw;
+  const dh = cw / ir;
+  const dy = Math.max(0, Math.min(ch - dh, ch * yCenterFrac - dh / 2));
+  ctx.drawImage(img, 0, dy, dw, dh);
+
+  // Subtle top/bottom vignette blending into the ambient backdrop
+  const topFade = ctx.createLinearGradient(0, dy, 0, dy + 18);
+  topFade.addColorStop(0, 'rgba(20, 21, 19, 0.35)');
+  topFade.addColorStop(1, 'rgba(20, 21, 19, 0)');
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, dy, dw, 18);
+
+  const botFade = ctx.createLinearGradient(0, dy + dh - 18, 0, dy + dh);
+  botFade.addColorStop(0, 'rgba(20, 21, 19, 0)');
+  botFade.addColorStop(1, 'rgba(20, 21, 19, 0.35)');
+  ctx.fillStyle = botFade;
+  ctx.fillRect(0, dy + dh - 18, dw, 18);
+
   ctx.restore();
 }
 
@@ -298,7 +340,7 @@ export default function CinematicExperience({
       ctx.fillRect(0, 0, cw, ch);
 
       const { entrance, reception, room } = framesRef.current;
-      // Check actual aspect ratio so portrait phones stay properly framed even in wide/desktop-mode viewports
+      // Show the ENTIRE uncropped 16:9 frame on portrait screens so mobile matches laptop view
       const isPortrait = ch > cw * 1.05;
 
       // Scene 1 & 2: Entrance frames (0.00 -> 0.28, crisp cross-blend 0.27 -> 0.292)
@@ -306,8 +348,11 @@ export default function CinematicExperience({
         const eProgress = clamp01(p / 0.28);
         const eIdx = eProgress * (entrance.length - 1);
         const img = getNearestLoaded(entrance, eIdx);
-        // Arched wooden double doors are dead center (x=0.5, y=0.58)
-        drawCover(ctx, img, cw, ch, 1, 0.5, isPortrait ? 0.54 : 0.5);
+        if (isPortrait) {
+          drawFullFrameWithBackdrop(ctx, img, cw, ch, 1, 0.44);
+        } else {
+          drawCover(ctx, img, cw, ch, 1, 0.5, 0.5);
+        }
       }
 
       // Scene 3, 4, 5: Reception frames (0.27 -> 0.66)
@@ -316,11 +361,12 @@ export default function CinematicExperience({
         const rProgress = clamp01((p - 0.28) / 0.31);
         const rIdx = rProgress * (reception.length - 1);
         const img = getNearestLoaded(reception, rIdx);
-        // Receptionist stands at ~x=0.255 behind the curved desk on the left.
-        // Center her on portrait screens (and slightly higher so bottom cards never cover her!)
-        const targetX = isPortrait ? 0.255 : 0.5;
-        const targetY = isPortrait ? 0.38 : 0.5;
-        drawCover(ctx, img, cw, ch, blendIn, targetX, targetY);
+        if (isPortrait) {
+          // Shift the full lobby frame smoothly into the upper half during room cards so ZERO overlap occurs
+          drawFullFrameWithBackdrop(ctx, img, cw, ch, blendIn, p >= 0.40 ? 0.34 : 0.44);
+        } else {
+          drawCover(ctx, img, cw, ch, blendIn, 0.5, 0.5);
+        }
       }
 
       // Scene 6: Room frames (0.655 -> 1.00)
@@ -328,9 +374,11 @@ export default function CinematicExperience({
         const rmProgress = clamp01((p - 0.66) / 0.34);
         const rmIdx = rmProgress * (room.length - 1);
         const img = getNearestLoaded(room, rmIdx);
-        // On portrait, subtly track focal point across armchairs -> bed -> marble bathroom
-        const targetX = isPortrait ? 0.48 + rmProgress * 0.14 : 0.5;
-        drawCover(ctx, img, cw, ch, 1, targetX, isPortrait ? 0.48 : 0.5);
+        if (isPortrait) {
+          drawFullFrameWithBackdrop(ctx, img, cw, ch, 1, 0.44);
+        } else {
+          drawCover(ctx, img, cw, ch, 1, 0.5, 0.5);
+        }
       }
 
       ctx.restore();
