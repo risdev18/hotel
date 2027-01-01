@@ -4,7 +4,7 @@ import { EditorialReveal } from './MotionPrimitives';
 
 export default function Testimonials() {
   return (
-    <section className="border-t border-[#252A25]/10 bg-[#FFFFFF] py-24 text-[#252A25] md:py-32">
+    <section className="border-t border-[#252A25]/10 bg-[#FFFFFF] py-16 text-[#252A25] md:py-32">
       <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-14">
         <EditorialReveal className="text-center">
           <p className="text-[11px] font-medium tracking-[0.3em] text-[#B89B70] uppercase">

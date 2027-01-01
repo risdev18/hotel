@@ -6,7 +6,7 @@ export default function Experiences() {
   return (
     <section
       id="experiences"
-      className="bg-[#183D32] py-24 text-[#F4F0E6] md:py-32"
+      className="bg-[#183D32] py-16 text-[#F4F0E6] md:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-14">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

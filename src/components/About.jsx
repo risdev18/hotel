@@ -6,7 +6,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="bg-[#F4F0E6] py-24 text-[#252A25] md:py-32 lg:py-36"
+      className="bg-[#F4F0E6] py-16 text-[#252A25] md:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-14">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">

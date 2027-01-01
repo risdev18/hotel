@@ -52,7 +52,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F0E6] text-[#252A25]">
+    <div className="min-h-screen overflow-x-clip bg-[#F4F0E6] text-[#252A25]">
       <Navbar
         isMobileHero={isMobileView}
         onJumpToProgress={handleLogoClick}

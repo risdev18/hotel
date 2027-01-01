@@ -7,7 +7,7 @@ export default function Villas({ onSelectVilla }) {
   return (
     <section
       id="villas"
-      className="border-t border-[#252A25]/10 bg-[#FFFFFF] py-24 text-[#252A25] md:py-32"
+      className="border-t border-[#252A25]/10 bg-[#FFFFFF] py-16 text-[#252A25] md:py-32"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-14">
         {/* Section Header */}
