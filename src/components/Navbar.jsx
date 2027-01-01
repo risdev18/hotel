@@ -9,20 +9,26 @@ const NAV_ITEMS = [
   { label: 'Reserve', isReserve: true },
 ];
 
-export default function Navbar({ onJumpToProgress, onReserveClick }) {
+export default function Navbar({
+  isMobileHero = false,
+  onJumpToProgress,
+  onReserveClick,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      // Stay completely transparent through the 900vh cinematic arrival sequence
-      const threshold = window.innerHeight * 8.95;
+      // On desktop, stay transparent through the 900vh cinematic canvas; on mobile, switch cleanly after hero
+      const threshold = isMobileHero
+        ? window.innerHeight * 0.65
+        : window.innerHeight * 8.95;
       setPastHero(window.scrollY > threshold);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isMobileHero]);
 
   const handleNav = (item) => {
     setMobileOpen(false);
